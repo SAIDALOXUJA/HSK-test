@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Official HSK 3.0 Examination &amp; Vocabulary Studio (Levels 1–4)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">考</div>
+        <div>
+          <h1 class="brand-title">HSK 3.0 Examination Studio</h1>
+          <p class="brand-subtitle">Official Syllabus: Levels 1–4 • 2,000 Words</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Main Navigation">
+        <button class="nav-tab active" data-tab="quiz" role="tab" aria-selected="true">
+          <span class="tab-icon">📝</span>
+          <span>Interactive Exam</span>
+        </button>
+        <button class="nav-tab" data-tab="flashcards" role="tab" aria-selected="false">
+          <span class="tab-icon">🗂️</span>
+          <span>Flashcards</span>
+        </button>
+        <button class="nav-tab" data-tab="analytics" role="tab" aria-selected="false">
+          <span class="tab-icon">📊</span>
+          <span>Mistakes &amp; Evaluation</span>
+          <span class="badge-count" id="nav-mistake-count">0</span>
+        </button>
+        <button class="nav-tab" data-tab="vocab" role="tab" aria-selected="false">
+          <span class="tab-icon">📚</span>
+          <span>Official Syllabus</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="voice-settings-btn" class="icon-btn" title="Voice &amp; Audio Settings" aria-label="Voice Settings">
+          🔊
+        </button>
+        <button id="theme-toggle" class="icon-btn" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
+          <span id="theme-icon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Voice Settings Modal -->
+    <div id="voice-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="voice-modal-title">
+      <div class="modal-backdrop" id="voice-modal-backdrop"></div>
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="voice-modal-title">🔊 Voice Reading Settings</h2>
+          <button class="icon-btn" id="close-voice-modal" aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="voice-select">Chinese Voice (Mandarin)</label>
+            <select id="voice-select" class="input-control"></select>
+            <p class="help-text" id="voice-status-text">Uses your browser's built-in Text-to-Speech engine.</p>
+          </div>
+          <div class="form-group">
+            <label for="voice-rate">Speaking Speed: <strong id="voice-rate-label">1.0x</strong></label>
+            <input type="range" id="voice-rate" min="0.5" max="1.5" step="0.1" value="1.0" class="range-control" />
+            <div class="range-labels">
+              <span>0.5x (Slow)</span>
+              <span>1.0x (Normal)</span>
+              <span>1.5x (Fast)</span>
+            </div>
+          </div>
+          <div class="form-group toggle-row">
+            <label for="auto-play-toggle">Auto-read words during Exam &amp; Flashcards</label>
+            <input type="checkbox" id="auto-play-toggle" class="switch" checked />
+          </div>
+          <button id="test-voice-btn" class="btn btn-secondary full-width">
+            🔊 Test Voice ("你好，欢迎参加新版HSK考试！")
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- ==================== TAB 1: INTERACTIVE EXAMINATION ==================== -->
+      <section id="tab-quiz" class="tab-panel active">
+        <!-- Examination Setup Screen -->
+        <div id="quiz-setup" class="card setup-card">
+          <div class="setup-header">
+            <div>
+              <h2>HSK 3.0 Official Examination Setup</h2>
+              <p class="muted">Authentic examination testing Sections A through F with automatic mistake tracking and adaptive revision.</p>
+            </div>
+            <div class="quick-stats-pill" id="header-streak-pill">
+              🔥 Study Streak: <strong id="stat-streak">0</strong> days
+            </div>
+          </div>
+
+          <!-- Examination Modes -->
+          <div class="setup-section">
+            <label class="section-label">1. Choose Examination Mode</label>
+            <div class="exam-preset-grid" id="exam-mode-grid">
+              <button type="button" class="preset-card active" data-preset="hsk1">
+                <div class="preset-badge hsk-1">HSK 1 Individual</div>
+                <div class="preset-title">Level 1 Focus</div>
+                <div class="preset-meta">300 Words • Beginner Recognition</div>
+              </button>
+              <button type="button" class="preset-card" data-preset="hsk2">
+                <div class="preset-badge hsk-2">HSK 2 Individual</div>
+                <div class="preset-title">Level 2 Focus</div>
+                <div class="preset-meta">200 New (500 Cumul.) • Everyday Comms</div>
+              </button>
+              <button type="button" class="preset-card" data-preset="hsk3">
+                <div class="preset-badge hsk-3">HSK 3 Individual</div>
+                <div class="preset-title">Level 3 Focus</div>
+                <div class="preset-meta">500 New (1,000 Cumul.) • Intermediate</div>
+              </button>
+              <button type="button" class="preset-card" data-preset="hsk4">
+                <div class="preset-badge hsk-4">HSK 4 Individual</div>
+                <div class="preset-title">Level 4 Focus</div>
+                <div class="preset-meta">1,000 New (2,000 Cumul.) • Upper-Int</div>
+              </button>
+              <button type="button" class="preset-card" data-preset="mixed">
+                <div class="preset-badge" style="background: linear-gradient(135deg, #10b981, #ef4444)">HSK 1–4 Mixed</div>
+                <div class="preset-title">Comprehensive Exam</div>
+                <div class="preset-meta">Sections A–F • Cross-Level Balanced</div>
+              </button>
+              <button type="button" class="preset-card" data-preset="adaptive-mistakes">
+                <div class="preset-badge" style="background: #ef4444">Adaptive Drill</div>
+                <div class="preset-title">Weak Words Revision</div>
+                <div class="preset-meta">Targets your mistakes (<span id="setup-mistake-count">0</span> words)</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Section Types -->
+          <div class="setup-section">
+            <label class="section-label">2. Examination Sections</label>
+            <div class="mode-grid" id="quiz-section-grid">
+              <button type="button" class="mode-card active" data-section="all">
+                <div class="mode-title">🌟 All Sections (A–F)</div>
+                <div class="mode-desc">Complete official exam experience</div>
+              </button>
+              <button type="button" class="mode-card" data-section="recognition">
+                <div class="mode-title">Section A: Recognition</div>
+                <div class="mode-desc">Hanzi ↔ Pinyin ↔ Meaning</div>
+              </button>
+              <button type="button" class="mode-card" data-section="translation">
+                <div class="mode-title">Section B: Translation</div>
+                <div class="mode-desc">Active recall English ↔ Chinese</div>
+              </button>
+              <button type="button" class="mode-card" data-section="completion">
+                <div class="mode-title">Section D: Sentences</div>
+                <div class="mode-desc">Contextual sentence completion</div>
+              </button>
+              <button type="button" class="mode-card" data-section="dialogues">
+                <div class="mode-title">Section E: Dialogues</div>
+                <div class="mode-desc">Practical real-life scenarios</div>
+              </button>
+              <button type="button" class="mode-card" data-section="distinctions">
+                <div class="mode-title">Section F: Advanced</div>
+                <div class="mode-desc">Synonyms, antonyms &amp; collocations</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="setup-row-2col">
+            <div class="setup-section">
+              <label class="section-label" for="quiz-count">3. Question Session Length</label>
+              <select id="quiz-count" class="input-control">
+                <option value="15">15 Questions (Quick Check)</option>
+                <option value="25" selected>25 Questions (Standard Exam)</option>
+                <option value="50">50 Questions (Full Mock Assessment)</option>
+                <option value="100">100 Questions (Intensive Session)</option>
+              </select>
+            </div>
+
+            <div class="setup-section">
+              <label class="section-label" for="quiz-range">4. Word Scope</label>
+              <select id="quiz-range" class="input-control">
+                <option value="all" selected>All Official Syllabus Words</option>
+                <option value="1-100">Batch 1 (Words 1 – 100)</option>
+                <option value="101-200">Batch 2 (Words 101 – 200)</option>
+                <option value="201-300">Batch 3 (Words 201 – 300)</option>
+                <option value="301-500">Batch 4 (Words 301 – 500)</option>
+                <option value="501-1000">Batch 5 (Words 501 – 1,000)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="setup-footer">
+            <label class="checkbox-label">
+              <input type="checkbox" id="show-pinyin-setup" checked />
+              <span>Show Pinyin tone guide during questions</span>
+            </label>
+            <button id="start-quiz-btn" class="btn btn-primary btn-lg">
+              Begin Official Examination →
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Examination Screen -->
+        <div id="quiz-active" class="card quiz-card hidden">
+          <div class="quiz-topbar">
+            <button id="quit-quiz-btn" class="btn btn-ghost btn-sm">← Abort Exam</button>
+            <div class="quiz-progress-wrap">
+              <div class="quiz-progress-text">
+                <span id="quiz-q-counter">Question 1 / 25</span>
+                <span id="quiz-live-score" class="score-pill">✓ 0 • ✗ 0</span>
+              </div>
+              <div class="progress-track">
+                <div id="quiz-progress-bar" class="progress-fill" style="width: 0%"></div>
+              </div>
+            </div>
+            <button id="toggle-pinyin-live" class="btn btn-ghost btn-sm" title="Toggle Pinyin">Pinyin</button>
+          </div>
+
+          <!-- Section & Level Badges -->
+          <div class="quiz-prompt-area">
+            <div class="prompt-badges">
+              <span id="q-section-badge" class="section-tag-badge">Section A: Recognition</span>
+              <span id="q-level-badge" class="hsk-badge hsk-1">HSK 1</span>
+              <span id="q-pos-badge" class="pos-badge">v</span>
+            </div>
+
+            <!-- Dialogue Scenario Container (for Section E) -->
+            <div id="q-dialogue-box" class="dialogue-box hidden">
+              <pre id="q-dialogue-text" class="dialogue-text"></pre>
+            </div>
+
+            <!-- Question Prompts -->
+            <div id="q-chinese-display" class="q-chinese">爱</div>
+            <div id="q-pinyin-display" class="q-pinyin">ài</div>
+            <div id="q-english-display" class="q-english hidden">to love</div>
+
+            <button id="q-speak-btn" class="speak-pill-btn" title="Listen (Press R)">
+              🔊 Pronounce <span class="kbd">R</span>
+            </button>
+          </div>
+
+          <!-- Multiple Choice Options (4 Choices) -->
+          <div id="quiz-options" class="options-grid"></div>
+
+          <!-- Feedback Banner -->
+          <div id="quiz-feedback" class="feedback-banner hidden">
+            <div class="feedback-content">
+              <div id="feedback-status" class="feedback-status"></div>
+              <div id="feedback-detail" class="feedback-detail"></div>
+              <div id="feedback-explanation" class="feedback-explanation"></div>
+            </div>
+            <button id="next-question-btn" class="btn btn-primary">
+              Next Question <span class="kbd">Enter</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Examination Results Screen -->
+        <div id="quiz-results" class="card results-card hidden">
+          <div class="results-hero">
+            <div class="score-circle" id="result-score-circle">
+              <span id="result-percent">0%</span>
+            </div>
+            <h2 id="result-title">Examination Evaluation Complete</h2>
+            <p id="result-subtitle" class="muted">You answered 0 out of 0 questions correctly.</p>
+          </div>
+
+          <!-- Performance Evaluation By Level -->
+          <div class="eval-breakdown-card">
+            <h3>📊 Performance by HSK Level</h3>
+            <div class="eval-grid" id="eval-level-grid"></div>
+          </div>
+
+          <!-- Recommendations for Revision -->
+          <div class="card recommendations-card">
+            <h3>🎯 Official Recommendations for Revision</h3>
+            <ul id="recommendations-list" class="rec-list"></ul>
+          </div>
+
+          <div class="results-actions">
+            <button id="retry-quiz-btn" class="btn btn-primary">🔄 New Examination</button>
+            <button id="practice-session-mistakes-btn" class="btn btn-warning hidden">🎯 Drill Session Mistakes</button>
+            <button id="view-analysis-btn" class="btn btn-secondary">📊 Full Mistake Analysis</button>
+          </div>
+
+          <div id="session-mistakes-section" class="session-mistakes hidden">
+            <h3>Mistakes in This Session (<span id="session-mistake-count">0</span>)</h3>
+            <div id="session-mistakes-list" class="mistake-mini-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: FLASHCARDS ==================== -->
+      <section id="tab-flashcards" class="tab-panel">
+        <div class="card fc-controls-bar">
+          <div class="fc-filters">
+            <select id="fc-level-select" class="input-control">
+              <option value="1">HSK 1 (300 official words)</option>
+              <option value="2">HSK 2 (200 new / 500 total)</option>
+              <option value="3">HSK 3 (500 new / 1,000 total)</option>
+              <option value="4">HSK 4 (1,000 new / 2,000 total)</option>
+              <option value="mistakes">My Weak Words Only</option>
+            </select>
+            <button id="fc-shuffle-btn" class="btn btn-secondary btn-sm">🔀 Shuffle</button>
+          </div>
+          <div class="fc-counter">
+            Card <strong id="fc-index">1</strong> / <span id="fc-total">300</span>
+          </div>
+        </div>
+
+        <div class="flashcard-stage">
+          <div id="flashcard" class="flashcard" tabindex="0" role="button" aria-label="Flip flashcard">
+            <div class="flashcard-inner">
+              <div class="flashcard-front">
+                <div class="fc-top-badges">
+                  <span id="fc-level-badge" class="hsk-badge hsk-1">HSK 1</span>
+                  <span id="fc-pos-badge" class="pos-badge">v</span>
+                </div>
+                <div id="fc-chinese" class="fc-chinese">爱</div>
+                <button id="fc-speak-btn" class="speak-pill-btn" type="button">🔊 Pronounce</button>
+                <p class="fc-tap-hint">Click card or press <span class="kbd">Space</span> to flip</p>
+              </div>
+              <div class="flashcard-back">
+                <div id="fc-pinyin" class="fc-pinyin">ài</div>
+                <div id="fc-english" class="fc-english">to love; to be fond of; affection</div>
+                <button id="fc-speak-back-btn" class="speak-pill-btn" type="button">🔊 Listen Again</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fc-actions">
+          <button id="fc-prev-btn" class="btn btn-secondary">← Prev</button>
+          <button id="fc-review-btn" class="btn btn-warning">✗ Need Practice</button>
+          <button id="fc-know-btn" class="btn btn-success">✓ Got It!</button>
+          <button id="fc-next-btn" class="btn btn-secondary">Next →</button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: MISTAKES & EVALUATION ==================== -->
+      <section id="tab-analytics" class="tab-panel">
+        <div class="kpi-grid">
+          <div class="card kpi-card">
+            <div class="kpi-label">Overall Accuracy</div>
+            <div class="kpi-value" id="kpi-accuracy">—</div>
+            <div class="kpi-sub" id="kpi-total-answered">0 questions answered</div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-label">Active Weak Words</div>
+            <div class="kpi-value text-danger" id="kpi-active-mistakes">0</div>
+            <div class="kpi-sub">Targeted for adaptive drill</div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-label">Unique Mastered Words</div>
+            <div class="kpi-value text-success" id="kpi-mastered">0</div>
+            <div class="kpi-sub">Out of 2,000 official HSK 3.0</div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-label">Study Streak</div>
+            <div class="kpi-value" id="kpi-streak">0 🔥</div>
+            <div class="kpi-sub">Consecutive days</div>
+          </div>
+        </div>
+
+        <div class="analysis-grid">
+          <div class="card">
+            <h3>Cumulative Accuracy by Official Level</h3>
+            <div id="level-breakdown" class="breakdown-list"></div>
+          </div>
+          <div class="card">
+            <h3>Accuracy by Part of Speech</h3>
+            <div id="pos-breakdown" class="breakdown-list"></div>
+          </div>
+        </div>
+
+        <div class="card mistakes-table-card">
+          <div class="mistakes-header">
+            <div>
+              <h3>Adaptive Mistake Log &amp; Weak Vocabulary</h3>
+              <p class="muted">Repeated mistakes are prioritized in revision tests until you master them.</p>
+            </div>
+            <div class="mistakes-toolbar">
+              <select id="mistake-filter-level" class="input-control input-sm">
+                <option value="all">All Levels</option>
+                <option value="1">HSK 1 (300)</option>
+                <option value="2">HSK 2 (200)</option>
+                <option value="3">HSK 3 (500)</option>
+                <option value="4">HSK 4 (1,000)</option>
+              </select>
+              <select id="mistake-sort" class="input-control input-sm">
+                <option value="count">Most Missed</option>
+                <option value="recent">Most Recent</option>
+              </select>
+              <button id="drill-all-mistakes-btn" class="btn btn-primary btn-sm">🎯 Drill All Weak Words</button>
+              <button id="export-data-btn" class="btn btn-secondary btn-sm">⬇ Export JSON</button>
+              <button id="clear-mistakes-btn" class="btn btn-ghost btn-sm text-danger">🗑 Reset Progress</button>
+            </div>
+          </div>
+
+          <div id="mistakes-list-container" class="mistakes-list">
+            <div class="empty-state">
+              <div class="empty-icon">🎉</div>
+              <p>No mistakes recorded yet! Take an examination to assess your HSK 3.0 readiness.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: OFFICIAL SYLLABUS BROWSER ==================== -->
+      <section id="tab-vocab" class="tab-panel">
+        <div class="card vocab-toolbar">
+          <input type="search" id="vocab-search" class="input-control vocab-search-input" placeholder="Search Chinese (爱), Pinyin (ai), or English (love)..." />
+          <select id="vocab-level-filter" class="input-control">
+            <option value="all">All Levels (2,000 Words)</option>
+            <option value="1">HSK 1 (300 Words)</option>
+            <option value="2">HSK 2 (200 New Words)</option>
+            <option value="3">HSK 3 (500 New Words)</option>
+            <option value="4">HSK 4 (1,000 New Words)</option>
+          </select>
+          <select id="vocab-pos-filter" class="input-control">
+            <option value="all">All Parts of Speech</option>
+            <option value="n">Noun (名)</option>
+            <option value="v">Verb (动)</option>
+            <option value="adj">Adjective (形)</option>
+            <option value="adv">Adverb (副)</option>
+            <option value="prep">Preposition (介)</option>
+            <option value="conj">Conjunction (连)</option>
+            <option value="mw">Measure Word (量)</option>
+            <option value="pron">Pronoun (代)</option>
+            <option value="num">Number (数)</option>
+            <option value="part">Particle (助)</option>
+            <option value="interj">Interjection (叹)</option>
+          </select>
+          <label class="checkbox-label">
+            <input type="checkbox" id="vocab-pinyin-toggle" checked />
+            <span>Pinyin</span>
+          </label>
+        </div>
+
+        <div class="vocab-count-bar">
+          Showing <strong id="vocab-showing-count">0</strong> words in official HSK 3.0 syllabus
+        </div>
+
+        <div id="vocab-grid" class="vocab-grid"></div>
+        <div id="vocab-load-more-wrap" class="vocab-load-more hidden">
+          <button id="vocab-load-more-btn" class="btn btn-secondary">Load More Words...</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Load Official HSK 3.0 Vocabulary & Exam Datasets -->
+  <script src="hsk1-data.js"></script>
+  <script src="hsk2-data.js"></script>
+  <script src="hsk3-data.js"></script>
+  <script src="hsk4-data.js"></script>
+  <script src="exam-bank.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
